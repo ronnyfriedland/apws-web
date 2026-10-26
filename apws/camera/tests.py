@@ -46,10 +46,10 @@ class MjpegResponseTests(SimpleTestCase):
         """Verify that each frame is correctly wrapped in MJPEG boundaries."""
         camera = mock.Mock()
         camera.frames.return_value = iter([b"jpeg-frame"])
-        
+
         response = views.mjpeg_response(camera)
         chunk = next(response)
-        
+
         self.assertIn(b"--frame", chunk)
         self.assertIn(b"Content-Type: image/jpeg", chunk)
         self.assertIn(b"jpeg-frame", chunk)
@@ -58,21 +58,21 @@ class MjpegResponseTests(SimpleTestCase):
         """Verify that Content-Length header is included."""
         camera = mock.Mock()
         camera.frames.return_value = iter([b"test-frame"])
-        
+
         response = views.mjpeg_response(camera)
         chunk = next(response)
-        
+
         self.assertIn(b"Content-Length: 10", chunk)
 
     def test_handles_generator_exit(self):
         """Ensure the generator handles GeneratorExit gracefully."""
         camera = mock.Mock()
         camera.frames.return_value = iter([b"frame1", b"frame2"])
-        
+
         response = views.mjpeg_response(camera)
         next(response)
         response.close()
-        
+
         camera.close.assert_called_once()
 
 
@@ -84,10 +84,10 @@ class CameraConnectionTests(SimpleTestCase):
         with mock.patch("socket.create_connection") as mock_create:
             mock_socket = mock.Mock()
             mock_create.return_value = mock_socket
-            
+
             camera = views.CameraConnection("localhost", 8080)
             camera.connect()
-            
+
             mock_create.assert_called_once_with(("localhost", 8080), timeout=10)
             self.assertEqual(camera.socket, mock_socket)
 
@@ -96,9 +96,9 @@ class CameraConnectionTests(SimpleTestCase):
         camera = views.CameraConnection("localhost", 8080)
         mock_socket = mock.Mock()
         camera.socket = mock_socket
-        
+
         camera.close()
-        
+
         mock_socket.shutdown.assert_called_once()
         mock_socket.close.assert_called_once()
         self.assertIsNone(camera.socket)
@@ -107,7 +107,7 @@ class CameraConnectionTests(SimpleTestCase):
         """Verify that close handles None socket gracefully."""
         camera = views.CameraConnection("localhost", 8080)
         camera.socket = None
-        
+
         # Should not raise an exception
         camera.close()
 
@@ -116,12 +116,12 @@ class CameraConnectionTests(SimpleTestCase):
         # Create a fake socket with JPEG start/end markers
         jpeg_data = b"\xff\xd8" + b"test" + b"\xff\xd9"
         fake_socket = FakeSocket([jpeg_data])
-        
+
         camera = views.CameraConnection("localhost", 8080)
         camera.socket = fake_socket
-        
+
         # Mock connect to avoid real connection
-        with mock.patch.object(camera, 'connect'):
+        with mock.patch.object(camera, "connect"):
             # Collect frames until ConnectionError (stream closed)
             frames = []
             try:
@@ -129,7 +129,7 @@ class CameraConnectionTests(SimpleTestCase):
                     frames.append(frame)
             except ConnectionError:
                 pass  # Expected when socket runs out of data
-        
+
         self.assertEqual(len(frames), 1)
         self.assertEqual(frames[0], jpeg_data)
 
@@ -154,9 +154,9 @@ class VideostreamViewTests(SimpleTestCase):
         mock_camera = mock.Mock()
         mock_camera.frames.return_value = iter([b"frame"])
         mock_camera_class.return_value = mock_camera
-        
+
         response = self.client.get(reverse("camera:videostream"))
-        
+
         self.assertEqual(response.status_code, 200)
         self.assertIn("multipart/x-mixed-replace", response["Content-Type"])
         self.assertTrue(response.streaming)
@@ -169,9 +169,9 @@ class VideostreamViewTests(SimpleTestCase):
         mock_camera = mock.Mock()
         mock_camera.frames.return_value = iter([])
         mock_camera_class.return_value = mock_camera
-        
+
         response = self.client.get(reverse("camera:videostream"))
-        
+
         self.assertEqual(response.status_code, 200)
         self.assertEqual(b"".join(response.streaming_content), b"")
 

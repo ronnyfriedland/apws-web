@@ -9,6 +9,7 @@ https://docs.djangoproject.com/en/6.0/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.0/ref/settings/
 """
+
 from pathlib import Path
 
 import environ
@@ -21,7 +22,7 @@ env = environ.Env(
     DEBUG=(bool, False)
 )
 
-env_file = BASE_DIR.parent / '.env'
+env_file = BASE_DIR.parent / ".env"
 if env_file.exists():
     environ.Env.read_env(env_file)
 
@@ -29,12 +30,12 @@ if env_file.exists():
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = env('SECRET_KEY')
+SECRET_KEY = env("SECRET_KEY")
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = env('DEBUG')
+DEBUG = env("DEBUG")
 
-ALLOWED_HOSTS = env.list('ALLOWED_HOSTS')
+ALLOWED_HOSTS = env.list("ALLOWED_HOSTS")
 
 
 # Application definition
@@ -143,32 +144,32 @@ STATICFILES_DIRS = [
     BASE_DIR / "static",
 ]
 
-OPENSEARCH_HOST: str = env('OPENSEARCH_HOST')
-OPENSEARCH_PORT: int = env.int('OPENSEARCH_PORT')
-OPENSEARCH_AUTH: tuple = (env('OPENSEARCH_USER'), env('OPENSEARCH_PASSWORD'))
-OPENSEARCH_USE_SSL: bool = env.bool('OPENSEARCH_USE_SSL')
-OPENSEARCH_SSL_VERIFY = env.bool('OPENSEARCH_SSL_VERIFY')
+OPENSEARCH_HOST: str = env("OPENSEARCH_HOST")
+OPENSEARCH_PORT: int = env.int("OPENSEARCH_PORT")
+OPENSEARCH_AUTH: tuple = (env("OPENSEARCH_USER"), env("OPENSEARCH_PASSWORD"))
+OPENSEARCH_USE_SSL: bool = env.bool("OPENSEARCH_USE_SSL")
+OPENSEARCH_SSL_VERIFY = env.bool("OPENSEARCH_SSL_VERIFY")
 
-CAMERA_HOST: str = env('CAMERA_HOST')
-CAMERA_PORT: int = env.int('CAMERA_PORT')
+CAMERA_HOST: str = env("CAMERA_HOST")
+CAMERA_PORT: int = env.int("CAMERA_PORT")
 
 LOGGING = {
-    'version': 1,
-    'disable_existing_loggers': False,
-    'handlers': {
-        'console': {
-            'class': 'logging.StreamHandler',
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
         },
     },
-    'root': {
-        'handlers': ['console'],
-        'level': 'INFO',
+    "root": {
+        "handlers": ["console"],
+        "level": "INFO",
     },
-    'loggers': {
-        'camera': {
-            'handlers': ['console'],
-            'level': 'INFO',
-            'propagate': False,
+    "loggers": {
+        "camera": {
+            "handlers": ["console"],
+            "level": "INFO",
+            "propagate": False,
         },
     },
 }

@@ -1,4 +1,3 @@
-
 import requests
 
 
@@ -14,14 +13,17 @@ class OpenSearchClient:
         """Find multiple documents matching a query."""
         filter_params = self._parse_filter_params(**kwargs)
 
-        must_clauses = [{ "term": {key: value} } for key, value in filter_params.items()]
+        must_clauses = [{"term": {key: value}} for key, value in filter_params.items()]
 
         response = requests.post(
             url=f"http{'s' if self.use_ssl else ''}://{self.host}:{self.port}/{index}-*/_search",
-            json={"size": 100, "query": {"bool": {"filter": must_clauses}},
-                  "sort": [{"@timestamp": {"order": "desc"}}]},
+            json={
+                "size": 100,
+                "query": {"bool": {"filter": must_clauses}},
+                "sort": [{"@timestamp": {"order": "desc"}}],
+            },
             auth=self.http_auth,
-            verify=self.ssl_verify
+            verify=self.ssl_verify,
         )
         response.raise_for_status()
         hits = response.json()["hits"]["hits"]
@@ -38,13 +40,12 @@ class OpenSearchClient:
             url=f"http{'s' if self.use_ssl else ''}://{self.host}:{self.port}/{index}-*/_search",
             json=search_payload,
             auth=self.http_auth,
-            verify=self.ssl_verify
+            verify=self.ssl_verify,
         )
         response.raise_for_status()
         hits = response.json()["hits"]["hits"]
         results = [hit["_source"] for hit in hits]
         return results[0] if results else None
-
 
     @staticmethod
     def _parse_filter_params(**kwargs) -> dict[str, str]:

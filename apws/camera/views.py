@@ -75,9 +75,7 @@ class CameraConnection:
                 chunk = self.socket.recv(64 * 1024)
 
                 if not chunk:
-                    raise ConnectionError(
-                        "The Raspberry Pi camera stream closed the connection"
-                    )
+                    raise ConnectionError("The Raspberry Pi camera stream closed the connection")
 
                 buffer.extend(chunk)
 
@@ -115,7 +113,7 @@ class CameraConnection:
 
 
 def mjpeg_response(
-        camera: CameraConnection,
+    camera: CameraConnection,
 ) -> Generator[bytes, None, None]:
     """
     Convert each JPEG into an HTTP MJPEG multipart section.
@@ -127,13 +125,9 @@ def mjpeg_response(
 
         for frame in frames:
             yield (
-                    b"--" + boundary + b"\r\n"
-                                       b"Content-Type: image/jpeg\r\n"
-                                       b"Content-Length: "
-                    + str(len(frame)).encode("ascii")
-                    + b"\r\n\r\n"
-                    + frame
-                    + b"\r\n"
+                b"--" + boundary + b"\r\n"
+                b"Content-Type: image/jpeg\r\n"
+                b"Content-Length: " + str(len(frame)).encode("ascii") + b"\r\n\r\n" + frame + b"\r\n"
             )
 
     except GeneratorExit:
@@ -148,10 +142,10 @@ def mjpeg_response(
 
 class CameraIndexView(View):
     def get(
-            self,
-            request: HttpRequest,
-            *args,
-            **kwargs,
+        self,
+        request: HttpRequest,
+        *args,
+        **kwargs,
     ):
         return render(request, "camera.html")
 
